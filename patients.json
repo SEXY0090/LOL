@@ -1,0 +1,22 @@
+{
+  "patients": [
+    {
+      "iqamaNumber": "DEMO-1234567890",
+      "clinic": "DEMO CLINIC",
+      "patientId": "DEMO-001",
+      "patientName": "DEMO PATIENT ONE",
+      "age": "30",
+      "gender": "Male",
+      "pdfFile": "DEMO PATIENT ONE DEMO-1234567890.PDF"
+    },
+    {
+      "iqamaNumber": "DEMO-9876543210",
+      "clinic": "DEMO CLINIC",
+      "patientId": "DEMO-002",
+      "patientName": "DEMO PATIENT TWO",
+      "age": "28",
+      "gender": "Female",
+      "pdfFile": "DEMO PATIENT TWO DEMO-9876543210.PDF"
+    }
+  ]
+}

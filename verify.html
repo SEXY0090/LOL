@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient Record — Demo Verification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f6fa;color:#172033;font-family:Arial,sans-serif}
+.wrap{max-width:760px;margin:25px auto;background:#fff;border:1px solid #e1e7ef;border-radius:14px;overflow:hidden;box-shadow:0 12px 35px #182b4510}
+.head{background:#153f78;color:white;padding:22px 26px}.head h1{font-size:22px;margin:0 0 5px}.head p{margin:0;color:#d8e6fa;font-size:13px}
+.content{padding:24px}.banner{padding:10px 12px;background:#fff5d9;color:#805600;border-radius:7px;font-size:12px;font-weight:700;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{padding:14px;border:1px solid #e5eaf1;border-radius:8px;min-width:0}.field small{display:block;color:#64748b;margin-bottom:7px}.field strong{overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}button,.back{border:0;border-radius:8px;padding:12px 16px;background:#1456c0;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}.back{background:#e8eef7;color:#1e3a5f}
+.status{margin-top:18px;font-size:14px;color:#475569;line-height:1.5}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.content{padding:17px}}
+</style></head>
+<body><main class="wrap">
+<header class="head"><h1>Patient Record</h1><p>Demo record lookup</p></header>
+<section class="content">
+<div class="banner">DEMO / TEST ONLY — NOT AN OFFICIAL MEDICAL DOCUMENT</div>
+<div id="details" class="status">Loading demo record…</div>
+<div class="actions"><button id="download" hidden>Download Original PDF</button><a class="back" href="index.html">Back to Search</a></div>
+<p id="message" class="status" role="status"></p>
+</section></main>
+<script>
+const DATA_URL='https://raw.githubusercontent.com/SEXY0090/LOL/main/patients.json';
+const PDF_BASE='https://raw.githubusercontent.com/SEXY0090/LOL/main/PDFs/';
+const params=new URLSearchParams(location.search);
+const iqama=(params.get('iqama')||'').trim();
+const details=document.getElementById('details'),message=document.getElementById('message'),button=document.getElementById('download');
+let matched=null;
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(record){
+ details.innerHTML=`<div class="grid">
+ <div class="field"><small>Clinic</small><strong>${safe(record.clinic)}</strong></div>
+ <div class="field"><small>Patient ID</small><strong>${safe(record.patientId)}</strong></div>
+ <div class="field"><small>Patient Name</small><strong>${safe(record.patientName)}</strong></div>
+ <div class="field"><small>Age</small><strong>${safe(record.age)}</strong></div>
+ <div class="field"><small>Gender</small><strong>${safe(record.gender)}</strong></div>
+ <div class="field"><small>Iqama Number (Demo)</small><strong>${safe(record.iqamaNumber)}</strong></div>
+ </div>`;
+}
+async function load(){
+ if(!iqama){details.textContent='No Iqama number was provided. Return to search and try again.';return;}
+ try{
+  const response=await fetch(DATA_URL,{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load patients.json');
+  const data=await response.json();
+  const records=Array.isArray(data)?data:(data.patients||[]);
+  matched=records.find(p=>String(p.iqamaNumber).trim().toLowerCase()===iqama.toLowerCase());
+  if(!matched){details.textContent='No matching demo record found.';return;}
+  render(matched);
+  if(matched.pdfFile){button.hidden=false;}else{message.textContent='No PDF filename is configured for this demo record.';}
+ }catch(error){details.textContent='Unable to load the demo record. Check that patients.json is uploaded to the repository root.';}
+}
+button.addEventListener('click',async()=>{
+ if(!matched||!matched.pdfFile)return;
+ // PDF filename is stored per patient, e.g. "PATIENT NAME 1234567890.PDF".
+ const fileName=String(matched.pdfFile).split('/').pop();
+ const url=PDF_BASE+fileName.split('/').map(encodeURIComponent).join('/');
+ button.disabled=true;button.textContent='Preparing download…';message.textContent='';
+ try{
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('PDF not found');
+  const blob=await response.blob(),objectUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=objectUrl;a.download=fileName;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(objectUrl);
+  message.textContent='Original demo PDF download started.';
+ }catch(error){message.textContent='PDF could not be downloaded. Check the exact filename and upload it inside the PDFs folder. Filenames must match patients.json exactly.';}
+ finally{button.disabled=false;button.textContent='Download Original PDF';}
+});
+load();
+</script></body></html>

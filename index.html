@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient Record Search — Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f3f6fa;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px;color:#172033}
+.panel{width:min(100%,460px);background:white;border:1px solid #e3e8ef;border-radius:16px;padding:28px;box-shadow:0 12px 35px #182b4512}
+h1{font-size:24px;margin:0 0 8px}.muted{color:#64748b;font-size:14px;line-height:1.5}
+label{display:block;font-weight:700;margin:24px 0 8px}input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:9px;background:#1456c0;color:white;font-size:16px;font-weight:700;cursor:pointer}
+.notice{margin-top:18px;padding:10px;background:#fff7df;color:#805600;border-radius:8px;font-size:12px;text-align:center}
+</style></head>
+<body><main class="panel">
+<h1>Patient Record Search</h1><p class="muted">Enter the demo Iqama number to view the matching test record.</p>
+<form id="searchForm"><label for="iqama">Iqama Number</label><input id="iqama" required autocomplete="off" placeholder="Enter demo Iqama number"><button type="submit">Search Record</button></form>
+<div class="notice"><b>DEMO / TEST ONLY</b> — Contains fictional sample data. Not an official medical service.</div>
+</main>
+<script>
+document.getElementById('searchForm').addEventListener('submit',e=>{
+ e.preventDefault();const value=document.getElementById('iqama').value.trim();
+ if(!value)return;location.href='verify.html?iqama='+encodeURIComponent(value);
+});
+</script></body></html>
