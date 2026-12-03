@@ -2,6 +2,7 @@
   "patients": [
     {
       "iqamaNumber": "DEMO-1234567890",
+      "generatedOn": "04 Dec 2026 02:20:47".
       "clinic": "DEMO CLINIC",
       "patientId": "DEMO-001",
       "patientName": "DEMO PATIENT ONE",
@@ -11,6 +12,7 @@
     },
     {
       "iqamaNumber": "DEMO-9876543210",
+      "generatedOn": "04 Dec 2026 02:20:47",
       "clinic": "DEMO CLINIC",
       "patientId": "DEMO-002",
       "patientName": "DEMO PATIENT TWO",
@@ -20,6 +22,7 @@
     },
     {
       "iqamaNumber": "2628390115",
+      "generatedOn": "04 Dec 2026 02:20:47",
       "clinic": "JUBAIL MEDICARE COMPANY",
       "patientId": "1607433",
       "patientName": "MD SOHEL",
