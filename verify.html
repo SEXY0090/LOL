@@ -1,99 +1,103 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QR Code Verified — Demo Test</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:24px 16px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}
-.wrap{width:min(100%,920px);margin:12px auto 40px;border:1px solid #f0f0f0;border-radius:16px;padding:72px 7.5% 58px;box-shadow:0 1px 8px rgba(0,0,0,.025);text-align:center}
-h1{margin:0 0 22px;color:#299b50;font-size:clamp(27px,4vw,46px);font-weight:700}
-.generated{font-size:clamp(17px,2.7vw,28px);color:#555;margin:0 0 42px}
-.demo{display:inline-block;margin:-18px auto 30px;padding:8px 13px;border:1px solid #e0a52d;border-radius:4px;background:#fff7df;color:#805600;font-size:13px;font-weight:700;letter-spacing:.25px}
-h2{font-size:clamp(19px,2.7vw,30px);margin:0 0 42px;color:#111}
-table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(16px,2.8vw,30px)}
-td{padding:15px 20px;border-bottom:1px solid #d8d8d8;vertical-align:middle}
-td:first-child{width:34%;background:#eee;font-weight:700}
-td:last-child{background:#fff;overflow-wrap:anywhere}
-.actions{margin-top:48px}
-button{border:0;border-radius:13px;background:#087cf0;color:#fff;padding:20px 42px;font-size:clamp(18px,2.7vw,30px);cursor:pointer}
-button:disabled{opacity:.65;cursor:wait}
-#message{margin:20px 0 0;color:#555;font-size:14px;line-height:1.5}
-@media(max-width:560px){
- body{padding:12px 8px}
- .wrap{margin:8px auto;padding:48px 14px 42px}
- .generated{margin-bottom:30px}
- h2{margin-bottom:28px}
- td{padding:12px 10px}
- td:first-child{width:38%}
- .actions{margin-top:34px}
- button{padding:16px 28px}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Verification</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:22px 14px;background:#f4f7f8;color:#202a31;font-family:Arial,Helvetica,sans-serif}
+    .wrap{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e2e8eb;border-radius:12px;overflow:hidden;box-shadow:0 5px 22px rgba(20,40,50,.07)}
+    .content{padding:25px}
+    .status{margin:0 0 10px;color:#159447;font-size:27px;font-weight:700;text-align:center}
+    .generated{text-align:center;color:#59666e;font-size:14px;margin-bottom:22px}
+    .demo{padding:12px 14px;margin:0 0 22px;border:1px solid #f0c36d;background:#fff8e8;color:#805600;border-radius:7px;text-align:center;font-size:13px;font-weight:700;line-height:1.5}
+    h2{font-size:18px;margin:0 0 14px;color:#27343b}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px}
+    th,td{padding:13px 12px;border:1px solid #dce3e7;text-align:left;font-size:14px;overflow-wrap:anywhere}
+    th{width:36%;background:#f5f8f9;font-weight:700}
+    .download{display:block;width:100%;padding:14px 18px;border:0;border-radius:7px;background:#1478d4;color:#fff;text-align:center;text-decoration:none;font-size:16px;font-weight:700;cursor:pointer}
+    .download:hover{background:#0d65b7}
+    .message{padding:18px;text-align:center;color:#a12626;background:#fff1f1;border:1px solid #f2caca;border-radius:7px}
+    .footer{text-align:center;color:#77838a;font-size:12px;padding:0 20px 22px}
+    @media(max-width:520px){.content{padding:18px 14px}.status{font-size:23px}th,td{padding:10px 8px;font-size:13px}th{width:40%}}
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <h1>QR Code Verified</h1>
-  <p class="generated">Generated on: <span id="generatedAt"></span></p>
-  <h2>Information stored in the QR:</h2>
-  <div id="details">Loading demo record…</div>
-  <div class="actions"><button id="download" hidden>Download File</button></div>
-  <p id="message" role="status"></p>
-</main>
+  <main class="wrap">
+    <section class="content">
+      <h1 class="status">✓ QR Code Verified</h1>
+      <div class="generated">Generated on: <span id="generatedAt">Not set</span></div>
+      <div id="result">
+        <div class="message">Loading record...</div>
+      </div>
+    </section>
+    <div class="footer">This page displays sample data for demonstration and testing only.</div>
+  </main>
+
 <script>
-const DATA_URL='https://raw.githubusercontent.com/SEXY0090/LOL/main/patients.json';
-const PDF_BASE='https://raw.githubusercontent.com/SEXY0090/LOL/main/PDFs/';
-const params=new URLSearchParams(location.search);
-const iqama=(params.get('iqama')||'').trim();
-const details=document.getElementById('details');
-const message=document.getElementById('message');
-const button=document.getElementById('download');
-document.getElementById('generatedAt').textContent=new Date().toLocaleString('en-GB',{
-  day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
-}).replace(',', '');
-let matched=null;
-function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(record){
- const rows=[
-  ['Clinic',record.clinic],
-  ['Patient ID',record.patientId],
-  ['Patient Name',record.patientName],
-  ['Age',record.age],
-  ['Gender',record.gender]
- ];
- details.innerHTML='<table><tbody>'+rows.map(([label,value])=>'<tr><td>'+safe(label)+'</td><td>'+safe(value)+'</td></tr>').join('')+'</tbody></table>';
-}
-async function load(){
- if(!iqama){details.textContent='No demo record number was provided.';return;}
- try{
-  const response=await fetch(DATA_URL,{cache:'no-store'});
-  if(!response.ok)throw new Error('Could not load demo data');
-  const data=await response.json();
-  const records=Array.isArray(data)?data:(data.patients||[]);
-  matched=records.find(p=>String(p.iqamaNumber).trim().toLowerCase()===iqama.toLowerCase());
-  if(!matched){details.textContent='No matching demo record found.';return;}
-  render(matched);
-  if(matched.pdfFile)button.hidden=false;
-  else message.textContent='No sample PDF is attached to this demo record.';
- }catch(error){details.textContent='Unable to load the demo record. Please check patients.json in the repository.';}
-}
-button.addEventListener('click',async()=>{
- if(!matched||!matched.pdfFile)return;
- const fileName=String(matched.pdfFile).split('/').pop();
- const url=PDF_BASE+fileName.split('/').map(encodeURIComponent).join('/');
- button.disabled=true;button.textContent='Preparing download…';message.textContent='';
- try{
-  const response=await fetch(url);
-  if(!response.ok)throw new Error('PDF not found');
-  const blob=await response.blob(),objectUrl=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=objectUrl;a.download=fileName;
-  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(objectUrl);
-  message.textContent='Sample PDF download started.';
- }catch(error){message.textContent='Sample PDF could not be downloaded. Check the exact filename in the PDFs folder.';}
- finally{button.disabled=false;button.textContent='Download File';}
-});
-load();
+  const PATIENTS_URL = "https://raw.githubusercontent.com/SEXY0090/LOL/main/patients.json";
+  const PDF_BASE = "https://raw.githubusercontent.com/SEXY0090/LOL/main/PDFs/";
+
+  function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[ch]);
+  }
+
+  async function loadRecord() {
+    const result = document.getElementById("result");
+    const iqama = new URLSearchParams(location.search).get("iqama");
+
+    if (!iqama) {
+      result.innerHTML = '<div class="message">No demo record number was provided in the URL.</div>';
+      return;
+    }
+
+    try {
+      const response = await fetch(PATIENTS_URL, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load the demo records.");
+      const data = await response.json();
+      const records = Array.isArray(data) ? data : data.patients;
+      const matched = records.find(item => String(item.iqamaNumber) === String(iqama));
+
+      if (!matched) {
+        result.innerHTML = '<div class="message">No matching demo record was found.</div>';
+        return;
+      }
+
+      document.getElementById("generatedAt").textContent =
+        matched.generatedOn ? safe(matched.generatedOn) : "Not set";
+
+      const fields = [
+        ["Clinic", matched.clinic],
+        ["Patient ID", matched.patientId],
+        ["Patient Name", matched.patientName],
+        ["Age", matched.age],
+        ["Gender", matched.gender]
+      ];
+
+      const rows = fields.map(([label, value]) =>
+        `<tr><th>${safe(label)}</th><td>${safe(value || "—")}</td></tr>`
+      ).join("");
+
+      let download = "";
+      if (matched.pdfFile) {
+        const pdfUrl = PDF_BASE + encodeURIComponent(matched.pdfFile).replace(/%2F/g, "/");
+        download = `<a class="download" href="${pdfUrl}" target="_blank" rel="noopener">Download Demo PDF</a>`;
+      }
+
+      result.innerHTML = `
+        <h2>Information stored in the QR:</h2>
+        <table aria-label="Demo patient information">${rows}</table>
+        ${download}
+      `;
+    } catch (error) {
+      result.innerHTML = `<div class="message">${safe(error.message || "An error occurred while loading the demo record.")}</div>`;
+    }
+  }
+
+  loadRecord();
 </script>
 </body>
 </html>
