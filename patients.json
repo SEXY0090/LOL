@@ -17,6 +17,15 @@
       "age": "28",
       "gender": "Female",
       "pdfFile": "DEMO PATIENT TWO DEMO-9876543210.PDF"
+    },
+    {
+      "iqamaNumber": "2628390115",
+      "clinic": "JUBAIL MADICAL",
+      "patientId": "1607433",
+      "patientName": "TEST PATIENT TWO",
+      "age": "31 Y(s), 2 M(s), 0 D(s)",
+      "gender": "Male",
+      "pdfFile": "MD SOHEL 2628390115.PDF"
     }
   ]
 }
