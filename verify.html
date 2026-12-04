@@ -138,12 +138,32 @@
       }
 
       result.innerHTML = `
-        <h2>      Information stored in the QR:</h2>
-        <table aria-label="patient information">
-          ${rows}
-        </table>
-        ${download}
-      `;
+  <h2>Information stored in the QR:</h2>
+
+  <table>
+    <tr>
+      <th>Clinic</th>
+      <td>${data.clinic}</td>
+    </tr>
+    <tr>
+      <th>Patient ID</th>
+      <td>${data.patientId}</td>
+    </tr>
+    <tr>
+      <th>Patient Name</th>
+      <td>${data.patientName}</td>
+    </tr>
+    <tr>
+      <th>Age</th>
+      <td>${data.age}</td>
+    </tr>
+    <tr>
+      <th>Gender</th>
+      <td>${data.gender}</td>
+    </tr>
+  </table>
+`;
+
 
     } catch (error) {
       result.innerHTML =
