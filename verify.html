@@ -115,14 +115,12 @@ th{
 <body>
 
 <main class="wrap">
-
 <section class="content">
 
 <h1 class="status">QR Code Verified</h1>
 
 <div class="generated">
-Generated on:
-<span id="generatedAt">Not set</span>
+Generated on: <span id="generatedAt">Not set</span>
 </div>
 
 <div id="result">
@@ -133,7 +131,6 @@ Generated on:
 </section>
 
 <div class="footer"></div>
-
 </main>
 
 <script>
@@ -145,6 +142,7 @@ const PDF_BASE =
 "https://raw.githubusercontent.com/SEXY0090/LOL/main/PDFs/";
 
 const result = document.getElementById("result");
+const generatedAt = document.getElementById("generatedAt");
 
 function safe(value){
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -159,19 +157,6 @@ function safe(value){
 function normalize(value){
   return String(value ?? "").trim().toLowerCase();
 }
-
-// Current generated date and time
-document.getElementById("generatedAt").textContent =
-new Date().toLocaleString("en-GB",{
-  day:"2-digit",
-  month:"short",
-  year:"numeric",
-  hour:"2-digit",
-  minute:"2-digit",
-  second:"2-digit",
-  hour12:false
-}).replace(",", "");
-
 
 async function loadRecord(){
 
@@ -197,12 +182,12 @@ async function loadRecord(){
     );
 
     if(!response.ok){
-      throw new Error("Unable to load patients.json");
+      throw new Error("Could not load patients.json");
     }
 
     const data = await response.json();
 
-    // Supports multiple JSON formats
+    // Support multiple JSON formats
     const records = Array.isArray(data)
       ? data
       : Array.isArray(data?.records)
@@ -213,12 +198,11 @@ async function loadRecord(){
             ? [data]
             : [];
 
-    // Find matching Iqama number
+    // Find matching patient
     const matched = records.find(item =>
       normalize(item?.iqamaNumber) === iqama
     );
 
-    // No matching record
     if(!matched){
 
       result.innerHTML = `
@@ -231,7 +215,11 @@ async function loadRecord(){
       return;
     }
 
-    // Patient information
+    // Generated date and time FROM patients.json
+    generatedAt.textContent =
+      matched.generatedOn || "Not set";
+
+    // Patient details
     const fields = [
       ["Clinic",matched.clinic],
       ["Patient ID",matched.patientId],
@@ -301,12 +289,10 @@ async function loadRecord(){
 
     console.error(error);
   }
-
 }
 
 loadRecord();
 
 </script>
-
 </body>
 </html>
